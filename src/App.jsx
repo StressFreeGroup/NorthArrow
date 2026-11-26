@@ -7,6 +7,40 @@ import rateTables from './data/rate-tables.json'
 import { generateQuote } from './lib/rateEngine.js'
 
 const C={navy900:'#0A1628',navy800:'#0F2240',navy700:'#132D5E',navy600:'#1A3F7A',navy500:'#2558A3',navy400:'#3B7DD8',navy300:'#6FA3E8',navy200:'#A8C8F0',navy100:'#D4E4F8',navy50:'#EBF2FB',green700:'#1B6E3D',green600:'#238B4E',green500:'#2EA663',green400:'#4CC07E',green100:'#D6F0E2',green50:'#F0FAF4',purple700:'#4A2D7A',purple600:'#5E3B99',purple500:'#7349B8',purple400:'#8F6DD0',purple100:'#E6DCF5',white:'#FFFFFF',grey50:'#F7F8FA',grey100:'#F0F2F5',grey200:'#E2E6EB',grey300:'#CDD3DB',grey400:'#9CA5B2',grey500:'#6B7685',grey600:'#4A5568',grey700:'#2D3748',red600:'#DC2626',red700:'#B91C1C',red50:'#FEF2F2',amber600:'#D97706',amber50:'#FFFBEB',amber200:'#FDE68A'}
+const CONTACT_ENDPOINT='https://formsubmit.co/ajax/info@stressfreegroup.com'
+function ContactForm(){
+  const empty={name:'',email:'',phone:'',fleet:'',message:'',_honey:''}
+  const [f,setF]=useState(empty)
+  const [status,setStatus]=useState('idle')
+  const set=k=>e=>setF({...f,[k]:e.target.value})
+  const field={width:'100%',height:48,padding:'0 16px',border:`1px solid ${C.grey200}`,borderRadius:6,fontSize:'0.93rem',fontFamily:'var(--font-body)',outline:'none',boxSizing:'border-box'}
+  const label={display:'block',fontSize:'0.83rem',fontWeight:600,color:C.grey600,marginBottom:6}
+  async function submit(e){
+    e.preventDefault()
+    if(f._honey) return
+    setStatus('sending')
+    try{
+      const r=await fetch(CONTACT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+        _subject:`North Arrow website inquiry from ${f.name}`,_template:'table',_captcha:'false',_replyto:f.email,
+        Name:f.name,Email:f.email,Phone:f.phone||'Not provided','Fleet Size':f.fleet||'Not provided',Message:f.message,Source:'northarrowinsurance.com contact page'})})
+      const d=await r.json().catch(()=>({}))
+      if(!r.ok||d.success==='false'||d.success===false) throw new Error(d.message||'Send failed')
+      setStatus('sent'); setF(empty)
+    }catch(err){ setStatus('error') }
+  }
+  if(status==='sent') return(<div><h3 style={{color:C.navy800,marginBottom:16}}>Message Sent</h3><p style={{color:C.grey600,lineHeight:1.7,marginBottom:24}}>Thank you. Your message is on its way to our team, and we will get back to you shortly. For anything urgent, call <a href="tel:+16199353733" style={{color:C.navy600,fontWeight:700}}>619.935.3733</a>.</p><button onClick={()=>setStatus('idle')} style={{padding:'14px 36px',background:C.navy800,color:C.white,borderRadius:6,fontWeight:700,cursor:'pointer',border:'none'}}>Send Another Message</button></div>)
+  return(<form onSubmit={submit}><h3 style={{color:C.navy800,marginBottom:24}}>Send Us a Message</h3><div style={{display:'flex',flexDirection:'column',gap:18}}>
+    <input type="text" name="_honey" value={f._honey} onChange={set('_honey')} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{position:'absolute',left:'-9999px',width:1,height:1,opacity:0}}/>
+    <div><label style={label} htmlFor="cf-name">Full Name</label><input id="cf-name" required type="text" autoComplete="name" placeholder="Your name" value={f.name} onChange={set('name')} style={field}/></div>
+    <div><label style={label} htmlFor="cf-email">Email</label><input id="cf-email" required type="email" autoComplete="email" placeholder="you@company.com" value={f.email} onChange={set('email')} style={field}/></div>
+    <div><label style={label} htmlFor="cf-phone">Phone</label><input id="cf-phone" type="tel" autoComplete="tel" placeholder="Best number to reach you" value={f.phone} onChange={set('phone')} style={field}/></div>
+    <div><label style={label} htmlFor="cf-fleet">Fleet Size</label><input id="cf-fleet" type="number" min="0" inputMode="numeric" placeholder="Number of vehicles" value={f.fleet} onChange={set('fleet')} style={field}/></div>
+    <div><label style={label} htmlFor="cf-msg">Message</label><textarea id="cf-msg" required rows={4} placeholder="Tell us about your fleet..." value={f.message} onChange={set('message')} style={{...field,height:'auto',padding:'13px 16px',resize:'vertical'}}/></div>
+    {status==='error'&&<p role="alert" style={{color:'#B42318',fontSize:'0.9rem',lineHeight:1.6,margin:0}}>Sorry, your message did not go through. Please try again, or email <a href="mailto:info@stressfreegroup.com" style={{color:'inherit',fontWeight:700}}>info@stressfreegroup.com</a> or call <a href="tel:+16199353733" style={{color:'inherit',fontWeight:700}}>619.935.3733</a>.</p>}
+    <button type="submit" disabled={status==='sending'} style={{padding:'14px 36px',background:C.green600,color:C.white,borderRadius:6,fontWeight:700,cursor:status==='sending'?'wait':'pointer',opacity:status==='sending'?0.7:1,border:'none',display:'inline-flex',alignItems:'center',gap:8,width:'fit-content'}}><Send size={17}/> {status==='sending'?'Sending...':'Send Message'}</button>
+  </div></form>)
+}
+
 const sWrap={maxWidth:1200,margin:'0 auto',padding:'0 clamp(20px,4vw,40px)'}
 const sWide={...sWrap,maxWidth:1400}
 
@@ -927,7 +961,7 @@ function ContactPage(){
     <section style={{background:`linear-gradient(135deg, ${C.navy800}, ${C.navy700})`,paddingTop:'clamp(140px,16vw,200px)',paddingBottom:'clamp(60px,8vw,100px)'}}><div style={sWrap}><div style={{fontSize:'0.78rem',fontWeight:700,letterSpacing:'0.15em',textTransform:'uppercase',color:C.navy300,marginBottom:16}}>Contact</div><h1 style={{color:C.white}}>Get in Touch</h1><p style={{color:C.navy200,fontSize:'1.05rem',maxWidth:500}}>Have questions about coverage? Our team is here to help.</p></div></section>
     <section style={{padding:'clamp(60px,8vw,120px) 0',background:C.white}}>
       <div style={{...sWrap,display:'grid',gridTemplateColumns:'1fr 1fr',gap:'clamp(40px,6vw,80px)'}}>
-        <div><h3 style={{color:C.navy800,marginBottom:24}}>Send Us a Message</h3><div style={{display:'flex',flexDirection:'column',gap:18}}>{[{label:'Full Name',type:'text',ph:'John Smith'},{label:'Email',type:'email',ph:'john@example.com'},{label:'Phone',type:'tel',ph:'(619) 555-0100'},{label:'Fleet Size',type:'number',ph:'Number of vehicles'}].map((f,i)=><div key={i}><label style={{display:'block',fontSize:'0.83rem',fontWeight:600,color:C.grey600,marginBottom:6}}>{f.label}</label><input type={f.type} placeholder={f.ph} style={{width:'100%',padding:'13px 16px',border:`1px solid ${C.grey200}`,borderRadius:6,fontSize:'0.93rem',fontFamily:'var(--font-body)',outline:'none'}}/></div>)}<div><label style={{display:'block',fontSize:'0.83rem',fontWeight:600,color:C.grey600,marginBottom:6}}>Message</label><textarea rows={4} placeholder="Tell us about your fleet..." style={{width:'100%',padding:'13px 16px',border:`1px solid ${C.grey200}`,borderRadius:6,fontSize:'0.93rem',fontFamily:'var(--font-body)',outline:'none',resize:'vertical'}}/></div><button style={{padding:'14px 36px',background:C.green600,color:C.white,borderRadius:6,fontWeight:700,cursor:'pointer',border:'none',display:'inline-flex',alignItems:'center',gap:8,width:'fit-content'}}><Send size={17}/> Send Message</button></div></div>
+        <ContactForm/>
         <div><div style={{background:C.navy800,padding:'clamp(32px,4vw,48px)',marginBottom:20}}><h3 style={{color:C.white,marginBottom:24}}>Contact Information</h3>{[{icon:Phone,label:'Phone',value:'619.935.3733',href:'tel:+16199353733'},{icon:Mail,label:'Email',value:'info@stressfreegroup.com',href:'mailto:info@stressfreegroup.com'},{icon:MapPin,label:'Location',value:'San Diego, California'},{icon:Clock,label:'Hours',value:'Monday - Friday, 9 AM - 5 PM PST'}].map((c,i)=><div key={i} style={{display:'flex',gap:14,alignItems:'flex-start',marginBottom:18}}><div style={{width:38,height:38,background:'rgba(255,255,255,0.06)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><c.icon size={17} color={C.navy300}/></div><div><div style={{fontSize:'0.78rem',color:C.navy400,fontWeight:600}}>{c.label}</div><div style={{color:C.white,fontWeight:600,marginTop:2}}>{c.href?<a href={c.href} style={{color:'inherit',textDecoration:'none'}}>{c.value}</a>:c.value}</div></div></div>)}</div><div style={{background:C.purple100,padding:'clamp(24px,3vw,36px)'}}><h4 style={{color:C.purple700,marginBottom:8}}>Need Urgent Help?</h4><p style={{color:C.purple700,fontSize:'0.9rem',lineHeight:1.6,opacity:0.8}}>For active claims or time-sensitive questions, call <a href="tel:+16199353733" style={{color:'inherit',fontWeight:700}}>619.935.3733</a> directly.</p></div></div>
       </div>
       <style>{`@media(max-width:768px){div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr!important}}`}</style>
