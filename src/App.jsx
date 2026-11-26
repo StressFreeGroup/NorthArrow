@@ -988,5 +988,5 @@ function LoginPage(){
 export default function App(){
   const[page,setPage]=useState('home')
   const renderPage=()=>{switch(page){case'home':return<HomePage setPage={setPage}/>;case'quote':return<QuotePage setPage={setPage}/>;case'coverage':return<CoveragePage setPage={setPage}/>;case'shield':return<ShieldPage setPage={setPage}/>;case'about':return<AboutPage/>;case'claims':return<ClaimsPage/>;case'faq':return<FAQPage/>;case'contact':return<ContactPage/>;case'apply':return<ApplyPage setPage={setPage}/>;case'login':return<LoginPage/>;default:return<HomePage setPage={setPage}/>}}
-  return(<><Nav page={page} setPage={setPage}/><main>{renderPage()}</main>{page!=='login'&&<Footer setPage={setPage}/>}</>)
+  return(<><Nav page={page} setPage={setPage}/><main>{renderPage()}</main>{page!=='login'&&<Footer setPage={setPage}/>}<div style={{height:40}} aria-hidden="true"/><div role="note" aria-label="Demo notice" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:1100,height:40,display:'flex',alignItems:'center',justifyContent:'center',background:C.navy800,color:C.white,fontFamily:'var(--font-body)',fontSize:'0.85rem',fontWeight:700,letterSpacing:'0.14em',textTransform:'uppercase',boxShadow:'0 -2px 10px rgba(10,22,40,0.18)'}}>For Demo Use Only</div></>)
 }
