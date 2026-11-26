@@ -222,7 +222,7 @@ function HomePage({setPage}){
     {/* TRUST BAR */}
     <section style={{background:C.white,padding:'36px 0',borderBottom:`1px solid ${C.grey200}`}}>
       <div style={{...sWrap,display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(24px,4vw,50px)',flexWrap:'wrap'}}>
-        {[{icon:BadgeCheck,text:'A-Rated Carriers'},{icon:Shield,text:'Commercial Grade'},{icon:Scale,text:'State Compliant'},{icon:Users,text:'500+ Fleets Protected'},{icon:Clock,text:'Claims in 48 Hours'}].map((t,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:8}}><t.icon size={17} color={C.navy400}/><span style={{fontSize:'0.83rem',fontWeight:600,color:C.grey500}}>{t.text}</span></div>)}
+        {[{icon:BadgeCheck,text:'A-Rated Carriers'},{icon:Shield,text:'Commercial Grade'},{icon:Scale,text:'State Compliant'},{icon:Users,text:'Built for P2P Fleets'},{icon:Clock,text:'Claims in 48 Hours'}].map((t,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:8}}><t.icon size={17} color={C.navy400}/><span style={{fontSize:'0.83rem',fontWeight:600,color:C.grey500}}>{t.text}</span></div>)}
       </div>
     </section>
 
